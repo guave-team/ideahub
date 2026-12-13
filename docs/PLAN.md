@@ -56,3 +56,4 @@ Each feature: explain → build → explain the code → verify → review and a
 
 ## Progress
 - [x] Task 1.1 — Next.js project created and running locally
+- [x] Task 1.2 — Database: Prisma schema (PDF ERD), migrations with rule checks (BR06/BR10/BR12), seed data (PDF p.5). Local DB via `npm run db:start`; Neon at deployment

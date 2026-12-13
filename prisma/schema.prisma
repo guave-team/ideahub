@@ -1,0 +1,109 @@
+// IdeaHub database schema.
+// It follows the entity relationship diagram on page 4 of IdeaHub_CSCC.pdf:
+// four tables (users, ideas, votes, comments) and their relationships.
+//
+// Naming: in TypeScript we use camelCase (userId); in the database we keep the
+// PDF's snake_case names (user_id) thanks to @map / @@map.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Fixed lists of allowed values (enums) ----------
+
+enum Role {
+  MEMBER // created by public sign-up (BR02)
+  ADMIN // the application owner, created separately
+}
+
+enum IdeaStatus {
+  PENDING // waiting for admin review (BR03: every new idea starts here)
+  APPROVED // published on the public feed (BR04)
+  REJECTED // not accepted; a reason is shown to the author (BR12)
+  ARCHIVED // removed from public visibility (BR15)
+}
+
+enum Category {
+  PROJECT
+  EVENT
+  IMPROVEMENT
+  OTHER
+}
+
+// ---------- Tables ----------
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique @db.VarChar(30) // BR01: unique
+  email        String   @unique // BR01: unique (always stored in lowercase)
+  passwordHash String   @map("password_hash") // never the real password
+  fullName     String?  @map("full_name") @db.VarChar(100)
+  bio          String?  @db.VarChar(500)
+  avatarUrl    String?  @map("avatar_url")
+  role         Role     @default(MEMBER)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // One user → many ideas, votes and comments (1:N)
+  ideas    Idea[]
+  votes    Vote[]
+  comments Comment[]
+
+  @@map("users")
+}
+
+model Idea {
+  id              Int        @id @default(autoincrement())
+  userId          Int        @map("user_id")
+  title           String     @db.VarChar(120)
+  description     String
+  category        Category
+  status          IdeaStatus @default(PENDING)
+  isFeatured      Boolean    @default(false) @map("is_featured")
+  rejectionReason String?    @map("rejection_reason")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  publishedAt     DateTime?  @map("published_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  author   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  votes    Vote[]
+  comments Comment[]
+
+  // Indexes = shortcuts that make frequent searches fast
+  @@index([status, isFeatured, publishedAt]) // the public feed
+  @@index([userId]) // "My Ideas"
+  @@map("ideas")
+}
+
+model Vote {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  ideaId    Int      @map("idea_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  idea Idea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, ideaId]) // BR06: one vote per member per idea
+  @@index([ideaId])
+  @@map("votes")
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  ideaId    Int      @map("idea_id")
+  content   String   @db.VarChar(2000)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  idea Idea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  @@index([ideaId, createdAt]) // the discussion of one idea, in order
+  @@map("comments")
+}
