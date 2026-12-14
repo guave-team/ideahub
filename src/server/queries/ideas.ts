@@ -76,6 +76,8 @@ export async function getPublicIdea(id: number) {
           id: true,
           content: true,
           createdAt: true,
+          updatedAt: true,
+          userId: true, // lets the page show "Edit" on your own comments
           user: { select: { username: true } },
         },
       },

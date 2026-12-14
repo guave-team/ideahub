@@ -1,13 +1,10 @@
 // F4 in a real browser: the admin dashboard.
 
 import { expect, test } from "@playwright/test";
-import { execSync } from "node:child_process";
-import { logIn } from "./helpers";
+import { logIn, resetData } from "./helpers";
 
 // Each test starts from the PDF's example data.
-test.beforeEach(() => {
-  execSync("npx prisma db seed", { stdio: "ignore" });
-});
+test.beforeEach(resetData);
 
 test("member tries the admin page → access denied (BR09)", async ({ page }) => {
   await logIn(page, "sara");

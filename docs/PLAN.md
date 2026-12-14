@@ -63,3 +63,4 @@ Each feature: explain → build → explain the code → verify → review and a
 - [x] F3 — Propose an idea (Zod validation, always PENDING), My Ideas (status, dates, counts, rejection reason), edit → back to review + unpinned, withdraw (pending/rejected deleted, approved archived). Browser tests: `npm run test:e2e` (Playwright + Edge)
 - [x] F4 — Admin dashboard (/admin): status tabs with counts, approve, reject with required reason, pin/unpin (approved only), archive/restore; admin role checked on the server for every action (tested with a replayed request)
 - [x] F5 — Voting on the idea page: vote / remove vote with instant (optimistic) button, one vote per member (DB unique + skipDuplicates, tested with 5 simultaneous requests), approved ideas only (archived frozen)
+- [x] F6 — Comments: post (approved ideas only), edit/delete own (BR08), admin deletes any; archived ideas frozen (BR15). Fixed: login check marked as request-time work (io()) so pages prerender cleanly

@@ -9,7 +9,8 @@ import { CATEGORY_LABELS } from "@/lib/categories";
 import { formatDate, plural } from "@/lib/format";
 import { VoteButton } from "@/components/ideas/vote-button";
 import { getPublicIdea } from "@/server/queries/ideas";
-import { getSession } from "@/server/session";
+import { CommentList, NewCommentForm, type DiscussionComment } from "@/components/ideas/discussion";
+import { getSession, isAdmin } from "@/server/session";
 import { hasVoted } from "@/server/votes/service";
 
 // Idea details page (F1): full text, author, date, votes and the discussion.
@@ -48,6 +49,24 @@ async function VoteBox({ ideaId, count }: { ideaId: number; count: number }) {
   const session = await getSession();
   const voted = session ? await hasVoted(Number(session.user.id), ideaId) : false;
   return <VoteButton ideaId={ideaId} count={count} voted={voted} loggedIn={!!session} />;
+}
+
+async function Discussion({ ideaId, comments }: { ideaId: number; comments: DiscussionComment[] }) {
+  const session = await getSession();
+  const viewer = session ? { id: Number(session.user.id), isAdmin: isAdmin(session.user) } : null;
+  return (
+    <>
+      <CommentList comments={comments} viewer={viewer} />
+      {viewer ? (
+        <NewCommentForm ideaId={ideaId} />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          <Link href={`/login?next=/ideas/${ideaId}`} className="text-primary hover:underline">Log in</Link> to join
+          the discussion.
+        </p>
+      )}
+    </>
+  );
 }
 
 async function IdeaDetails({ params }: Pick<PageProps<"/ideas/[id]">, "params">) {
@@ -93,22 +112,11 @@ async function IdeaDetails({ params }: Pick<PageProps<"/ideas/[id]">, "params">)
         <h2 id="discussion" className="text-xl font-semibold">
           Discussion ({idea.comments.length})
         </h2>
-        {idea.comments.length === 0 ? (
-          <p className="text-muted-foreground">No comments yet.</p>
-        ) : (
-          <ul className="space-y-3">
-            {idea.comments.map((comment) => (
-              <li key={comment.id} className="rounded-lg border p-4">
-                <p className="mb-1 text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">@{comment.user.username}</span> ·{" "}
-                  {formatDate(comment.createdAt)}
-                </p>
-                <p className="whitespace-pre-line">{comment.content}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-        {/* The comment form arrives with F6. */}
+        {/* Shown at once without buttons; the viewer's Edit/Delete buttons and
+            the form stream in after the login check. */}
+        <Suspense fallback={<CommentList comments={idea.comments} viewer={null} />}>
+          <Discussion ideaId={idea.id} comments={idea.comments} />
+        </Suspense>
       </section>
     </article>
   );

@@ -1,5 +1,6 @@
 // Helpers to know who is making the current request.
 
+import { io } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -10,7 +11,11 @@ import { auth } from "@/server/auth";
  * React's cache() makes several calls during one request hit the database once.
  */
 export const getSession = cache(async () => {
-  return auth.api.getSession({ headers: await headers() });
+  const requestHeaders = await headers();
+  // Better Auth reads the current time (is the session expired?). io() tells
+  // Next.js this is per-request work, never part of a prerendered page.
+  await io();
+  return auth.api.getSession({ headers: requestHeaders });
 });
 
 /** For pages and actions that need a member (BR05): sends visitors to /login. */

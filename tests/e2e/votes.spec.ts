@@ -1,12 +1,9 @@
 // F5 in a real browser: voting.
 
 import { expect, test, type Page } from "@playwright/test";
-import { execSync } from "node:child_process";
-import { logIn } from "./helpers";
+import { logIn, resetData } from "./helpers";
 
-test.beforeEach(() => {
-  execSync("npx prisma db seed", { stdio: "ignore" });
-});
+test.beforeEach(resetData);
 
 /** Click the vote button but stop the request, keeping a copy to replay later. */
 async function captureVoteRequest(page: Page) {
