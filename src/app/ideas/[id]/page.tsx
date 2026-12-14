@@ -1,0 +1,100 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ArrowLeft, Pin, ThumbsUp } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { CATEGORY_LABELS } from "@/lib/categories";
+import { formatDate, plural } from "@/lib/format";
+import { getPublicIdea } from "@/server/queries/ideas";
+
+// Idea details page (F1): full text, author, date, votes and the discussion.
+// Pending, rejected and archived ideas give "404 Not found" (BR04).
+
+/** Turns the "[id]" part of the URL into a number, or null if it is not one. */
+function parseId(raw: string): number | null {
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 && id <= 2_147_483_647 ? id : null;
+}
+
+export async function generateMetadata(props: PageProps<"/ideas/[id]">): Promise<Metadata> {
+  const id = parseId((await props.params).id);
+  const idea = id === null ? null : await getPublicIdea(id);
+  if (!idea) return { title: "Idea not found" };
+  return {
+    title: idea.title,
+    description: idea.description.slice(0, 160),
+  };
+}
+
+export default function IdeaPage(props: PageProps<"/ideas/[id]">) {
+  return (
+    <div className="space-y-6">
+      <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" aria-hidden /> All ideas
+      </Link>
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-muted" aria-busy="true" />}>
+        <IdeaDetails params={props.params} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function IdeaDetails({ params }: Pick<PageProps<"/ideas/[id]">, "params">) {
+  const id = parseId((await params).id);
+  const idea = id === null ? null : await getPublicIdea(id);
+  if (!idea) notFound();
+
+  return (
+    <article className="space-y-6">
+      <header className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="secondary">{CATEGORY_LABELS[idea.category]}</Badge>
+          {idea.isFeatured && (
+            <Badge>
+              <Pin aria-hidden /> Pinned
+            </Badge>
+          )}
+        </div>
+        <h1 className="text-3xl font-bold tracking-tight">{idea.title}</h1>
+        <p className="text-sm text-muted-foreground">
+          by {idea.author.fullName ?? `@${idea.author.username}`} (@{idea.author.username}) · published{" "}
+          {formatDate(idea.publishedAt)}
+        </p>
+      </header>
+
+      {/* whitespace-pre-line keeps the author's line breaks */}
+      <p className="leading-7 whitespace-pre-line">{idea.description}</p>
+
+      <p className="inline-flex items-center gap-2 font-medium">
+        <ThumbsUp className="size-4" aria-hidden /> {plural(idea._count.votes, "vote")}
+        {/* The vote button arrives with F5. */}
+      </p>
+
+      <Separator />
+
+      <section className="space-y-4" aria-labelledby="discussion">
+        <h2 id="discussion" className="text-xl font-semibold">
+          Discussion ({idea.comments.length})
+        </h2>
+        {idea.comments.length === 0 ? (
+          <p className="text-muted-foreground">No comments yet.</p>
+        ) : (
+          <ul className="space-y-3">
+            {idea.comments.map((comment) => (
+              <li key={comment.id} className="rounded-lg border p-4">
+                <p className="mb-1 text-sm text-muted-foreground">
+                  <span className="font-medium text-foreground">@{comment.user.username}</span> ·{" "}
+                  {formatDate(comment.createdAt)}
+                </p>
+                <p className="whitespace-pre-line">{comment.content}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {/* The comment form arrives with F6. */}
+      </section>
+    </article>
+  );
+}

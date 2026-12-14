@@ -1,0 +1,86 @@
+// Read-only database queries for the public pages (feed and idea details).
+//
+// Caching: "use cache" keeps the result in memory so many visitors don't hit
+// the database for the same page. cacheTag("ideas") labels the result; when an
+// idea, vote or comment changes, we will call updateTag("ideas") to refresh it.
+// Rule BR04: the public only ever sees APPROVED ideas (never pending,
+// rejected or archived ones).
+
+import { cacheLife, cacheTag } from "next/cache";
+import { db } from "@/server/db";
+
+export const FEED_PAGE_SIZE = 20;
+
+const PREVIEW_LENGTH = 280;
+
+export async function getFeedPage(page: number) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("ideas");
+
+  const where = { status: "APPROVED" } as const;
+  const [ideas, total] = await Promise.all([
+    db.idea.findMany({
+      where,
+      // BR11: pinned (featured) ideas first, then the newest.
+      orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * FEED_PAGE_SIZE,
+      take: FEED_PAGE_SIZE,
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        category: true,
+        isFeatured: true,
+        publishedAt: true,
+        author: { select: { username: true } },
+        _count: { select: { votes: true, comments: true } },
+      },
+    }),
+    db.idea.count({ where }),
+  ]);
+
+  return {
+    // Send only a short preview of each description to the browser.
+    ideas: ideas.map((idea) => ({
+      ...idea,
+      description:
+        idea.description.length > PREVIEW_LENGTH
+          ? `${idea.description.slice(0, PREVIEW_LENGTH).trimEnd()}…`
+          : idea.description,
+    })),
+    total,
+    pageCount: Math.max(1, Math.ceil(total / FEED_PAGE_SIZE)),
+  };
+}
+
+export async function getPublicIdea(id: number) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("ideas", `idea-${id}`);
+
+  return db.idea.findFirst({
+    where: { id, status: "APPROVED" },
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      category: true,
+      isFeatured: true,
+      publishedAt: true,
+      author: { select: { username: true, fullName: true } },
+      _count: { select: { votes: true } },
+      comments: {
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          content: true,
+          createdAt: true,
+          user: { select: { username: true } },
+        },
+      },
+    },
+  });
+}
+
+export type FeedIdea = Awaited<ReturnType<typeof getFeedPage>>["ideas"][number];
