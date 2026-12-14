@@ -1,7 +1,13 @@
 // F1–F3 in a real browser: feed, accounts, propose an idea, My Ideas.
 
 import { expect, test } from "@playwright/test";
+import { execSync } from "node:child_process";
 import { logIn } from "./helpers";
+
+// These tests build on each other, starting from the PDF's example data.
+test.beforeAll(() => {
+  execSync("npx prisma db seed", { stdio: "ignore" });
+});
 
 test("visitor sees only approved ideas (BR04)", async ({ page }) => {
   await page.goto("/");

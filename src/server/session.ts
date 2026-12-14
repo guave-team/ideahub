@@ -19,3 +19,14 @@ export async function requireUser(returnTo = "/") {
   if (!session) redirect(`/login?next=${encodeURIComponent(returnTo)}`);
   return session.user;
 }
+
+export function isAdmin(user: { role?: string | null }): boolean {
+  return user.role === "ADMIN";
+}
+
+/** For admin actions (BR09): visitors go to /login, members get an error. */
+export async function requireAdmin(returnTo = "/admin") {
+  const user = await requireUser(returnTo);
+  if (!isAdmin(user)) throw new Error("Access denied: admins only.");
+  return user;
+}

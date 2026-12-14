@@ -29,6 +29,31 @@ export function withdrawEffect(status: IdeaStatus): "delete" | "archive" | null 
 }
 
 /**
+ * Admin moves (F4, BR09–BR12, BR15). "from" lists the statuses where the
+ * move is allowed; anything else is refused, so impossible states can't happen.
+ */
+export const ADMIN_MOVES = {
+  approve: { from: ["PENDING"], label: "Approve" }, // BR09
+  reject: { from: ["PENDING"], label: "Reject" }, // BR12: needs a reason
+  pin: { from: ["APPROVED"], label: "Pin" }, // BR10: only approved ideas
+  unpin: { from: ["APPROVED"], label: "Unpin" },
+  archive: { from: ["APPROVED"], label: "Archive" }, // BR15
+  restore: { from: ["ARCHIVED"], label: "Restore" },
+} as const satisfies Record<string, { from: IdeaStatus[]; label: string }>;
+
+export type AdminMove = keyof typeof ADMIN_MOVES;
+
+/** The admin buttons to show for an idea in this state. */
+export function adminMovesFor(status: IdeaStatus, isFeatured: boolean): AdminMove[] {
+  return (Object.keys(ADMIN_MOVES) as AdminMove[]).filter((move) => {
+    if (!(ADMIN_MOVES[move].from as readonly IdeaStatus[]).includes(status)) return false;
+    if (move === "pin") return !isFeatured;
+    if (move === "unpin") return isFeatured;
+    return true;
+  });
+}
+
+/**
  * BR14: any edit sends the idea back to review. It also loses its pin
  * (BR10: only approved ideas can be pinned) and the old rejection reason.
  */

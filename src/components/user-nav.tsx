@@ -1,6 +1,5 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { LogOutButton } from "@/components/auth/log-out-button";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getSession } from "@/server/session";
 
@@ -30,7 +29,11 @@ export async function UserNav() {
         Propose
       </Link>
       <span className="hidden text-sm font-medium text-foreground sm:inline">@{session.user.username}</span>
-      {session.user.role === "ADMIN" && <Badge variant="secondary">Admin</Badge>}
+      {session.user.role === "ADMIN" && (
+        <Link href="/admin" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+          Admin
+        </Link>
+      )}
       <LogOutButton />
     </div>
   );
