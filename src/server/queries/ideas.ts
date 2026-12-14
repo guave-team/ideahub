@@ -87,7 +87,7 @@ export async function getPublicIdea(id: number) {
       category: true,
       isFeatured: true,
       publishedAt: true,
-      author: { select: { username: true, fullName: true } },
+      author: { select: { username: true, fullName: true, avatarUrl: true } },
       _count: { select: { votes: true } },
       comments: {
         orderBy: { createdAt: "asc" },
@@ -104,4 +104,37 @@ export async function getPublicIdea(id: number) {
   });
 }
 
-export type FeedIdea = Awaited<ReturnType<typeof getFeedPage>>["ideas"][number];
+/** A member's public profile: picture, name, bio and approved ideas only (BR04). */
+export async function getPublicProfile(username: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("ideas");
+
+  return db.user.findUnique({
+    where: { username: username.toLowerCase() },
+    select: {
+      username: true,
+      fullName: true,
+      bio: true,
+      avatarUrl: true,
+      createdAt: true,
+      ideas: {
+        where: { status: "APPROVED" },
+        orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
+        take: 50,
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          category: true,
+          isFeatured: true,
+          publishedAt: true,
+          author: { select: { username: true } },
+          _count: { select: { votes: true, comments: true } },
+        },
+      },
+    },
+  });
+}
+
+export type FeedIdea =Awaited<ReturnType<typeof getFeedPage>>["ideas"][number];

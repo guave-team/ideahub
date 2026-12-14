@@ -27,7 +27,12 @@ export function IdeaCard({ idea }: { idea: FeedIdea }) {
           </Link>
         </CardTitle>
         <CardDescription>
-          by @{idea.author.username} · {formatDate(idea.publishedAt)}
+          by{" "}
+          {/* z-10 puts this link above the card-wide link */}
+          <Link href={`/u/${idea.author.username}`} className="relative z-10 hover:underline">
+            @{idea.author.username}
+          </Link>{" "}
+          · {formatDate(idea.publishedAt)}
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -9,6 +9,7 @@ export default defineConfig({
   globalSetup: "./tests/e2e/global-setup.ts",
   workers: 1, // one at a time: the tests share one database
   timeout: 60_000,
+  expect: { timeout: 10_000 }, // dev mode compiles pages on first visit, which can take a few seconds
   use: {
     baseURL: "http://localhost:3000",
     channel: "msedge", // the Edge browser installed on Windows; no download needed

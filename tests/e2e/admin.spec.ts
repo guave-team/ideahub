@@ -8,7 +8,7 @@ test.beforeEach(resetData);
 
 test("member tries the admin page → access denied (BR09)", async ({ page }) => {
   await logIn(page, "sara");
-  await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Admin", exact: true })).toHaveCount(0);
   await page.goto("/admin");
   await expect(page.getByText("Access denied")).toBeVisible();
   await expect(page.getByRole("button", { name: "Approve" })).toHaveCount(0);
@@ -16,7 +16,7 @@ test("member tries the admin page → access denied (BR09)", async ({ page }) =>
 
 test("admin approves a pending idea → it appears in the feed", async ({ page }) => {
   await logIn(page, "admin");
-  await page.getByRole("link", { name: "Admin" }).click();
+  await page.getByRole("link", { name: "Admin", exact: true }).click();
   const card = page.getByRole("listitem").filter({ hasText: "Linux Workshop" });
   await card.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("Nothing to review.")).toBeVisible();

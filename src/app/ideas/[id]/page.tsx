@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { CATEGORY_LABELS } from "@/lib/categories";
 import { formatDate, plural } from "@/lib/format";
+import { Avatar } from "@/components/avatar";
 import { VoteButton } from "@/components/ideas/vote-button";
 import { getPublicIdea } from "@/server/queries/ideas";
 import { CommentList, NewCommentForm, type DiscussionComment } from "@/components/ideas/discussion";
@@ -86,10 +87,16 @@ async function IdeaDetails({ params }: Pick<PageProps<"/ideas/[id]">, "params">)
           )}
         </div>
         <h1 className="text-3xl font-bold tracking-tight">{idea.title}</h1>
-        <p className="text-sm text-muted-foreground">
-          by {idea.author.fullName ?? `@${idea.author.username}`} (@{idea.author.username}) · published{" "}
-          {formatDate(idea.publishedAt)}
-        </p>
+        <div className="flex items-center gap-3 text-sm text-muted-foreground">
+          <Avatar url={idea.author.avatarUrl} name={idea.author.fullName} />
+          <p>
+            by{" "}
+            <Link href={`/u/${idea.author.username}`} className="font-medium text-foreground hover:underline">
+              {idea.author.fullName}
+            </Link>{" "}
+            (@{idea.author.username}) · published {formatDate(idea.publishedAt)}
+          </p>
+        </div>
       </header>
 
       {/* whitespace-pre-line keeps the author's line breaks */}
