@@ -62,3 +62,4 @@ Each feature: explain → build → explain the code → verify → review and a
 - [x] F2 — Accounts with Better Auth: sign up (username, email, password), log in by email or username, log out; role locked to MEMBER on sign-up (BR02); seed users log in with "password123"
 - [x] F3 — Propose an idea (Zod validation, always PENDING), My Ideas (status, dates, counts, rejection reason), edit → back to review + unpinned, withdraw (pending/rejected deleted, approved archived). Browser tests: `npm run test:e2e` (Playwright + Edge)
 - [x] F4 — Admin dashboard (/admin): status tabs with counts, approve, reject with required reason, pin/unpin (approved only), archive/restore; admin role checked on the server for every action (tested with a replayed request)
+- [x] F5 — Voting on the idea page: vote / remove vote with instant (optimistic) button, one vote per member (DB unique + skipDuplicates, tested with 5 simultaneous requests), approved ideas only (archived frozen)

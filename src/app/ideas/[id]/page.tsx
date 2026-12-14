@@ -7,7 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { CATEGORY_LABELS } from "@/lib/categories";
 import { formatDate, plural } from "@/lib/format";
+import { VoteButton } from "@/components/ideas/vote-button";
 import { getPublicIdea } from "@/server/queries/ideas";
+import { getSession } from "@/server/session";
+import { hasVoted } from "@/server/votes/service";
 
 // Idea details page (F1): full text, author, date, votes and the discussion.
 // Pending, rejected and archived ideas give "404 Not found" (BR04).
@@ -41,6 +44,12 @@ export default function IdeaPage(props: PageProps<"/ideas/[id]">) {
   );
 }
 
+async function VoteBox({ ideaId, count }: { ideaId: number; count: number }) {
+  const session = await getSession();
+  const voted = session ? await hasVoted(Number(session.user.id), ideaId) : false;
+  return <VoteButton ideaId={ideaId} count={count} voted={voted} loggedIn={!!session} />;
+}
+
 async function IdeaDetails({ params }: Pick<PageProps<"/ideas/[id]">, "params">) {
   const id = parseId((await params).id);
   const idea = id === null ? null : await getPublicIdea(id);
@@ -67,10 +76,16 @@ async function IdeaDetails({ params }: Pick<PageProps<"/ideas/[id]">, "params">)
       {/* whitespace-pre-line keeps the author's line breaks */}
       <p className="leading-7 whitespace-pre-line">{idea.description}</p>
 
-      <p className="inline-flex items-center gap-2 font-medium">
-        <ThumbsUp className="size-4" aria-hidden /> {plural(idea._count.votes, "vote")}
-        {/* The vote button arrives with F5. */}
-      </p>
+      {/* "Did I vote?" is private, so it loads separately from the shared cached page. */}
+      <Suspense
+        fallback={
+          <p className="inline-flex h-8 items-center gap-2 font-medium">
+            <ThumbsUp className="size-4" aria-hidden /> {plural(idea._count.votes, "vote")}
+          </p>
+        }
+      >
+        <VoteBox ideaId={idea.id} count={idea._count.votes} />
+      </Suspense>
 
       <Separator />
 
