@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { adminAction } from "@/app/admin/actions";
+import { OFFLINE_MESSAGE, withOfflineGuard } from "@/lib/network";
 import type { AdminMove } from "@/server/ideas/rules";
 
 const LABELS: Record<AdminMove, string> = {
@@ -18,7 +19,10 @@ const LABELS: Record<AdminMove, string> = {
 
 /** The admin buttons for one idea. Only the moves allowed for its status are passed in. */
 export function AdminIdeaActions({ ideaId, moves }: { ideaId: number; moves: AdminMove[] }) {
-  const [state, formAction, pending] = useActionState(adminAction, null);
+  const [state, formAction, pending] = useActionState(
+    withOfflineGuard(adminAction, (formData) => ({ error: OFFLINE_MESSAGE, reason: String(formData.get("reason") ?? "") })),
+    null,
+  );
   const [rejecting, setRejecting] = useState(false);
 
   return (
@@ -45,7 +49,7 @@ export function AdminIdeaActions({ ideaId, moves }: { ideaId: number; moves: Adm
           <input type="hidden" name="ideaId" value={ideaId} />
           <input type="hidden" name="move" value="reject" />
           <Label htmlFor={`reason-${ideaId}`}>Reason for rejection (the author will see it)</Label>
-          <Textarea id={`reason-${ideaId}`} name="reason" rows={3} required aria-invalid={!!state?.reasonError}
+          <Textarea id={`reason-${ideaId}`} key={state?.reason} defaultValue={state?.reason} name="reason" rows={3} required aria-invalid={!!state?.reasonError}
             placeholder="e.g. The club has no budget for this yet. Could it work with free tools?" />
           {state?.reasonError && <p className="text-sm text-destructive">{state.reasonError}</p>}
           <div className="flex gap-2">

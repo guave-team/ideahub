@@ -66,3 +66,4 @@ Each feature: explain → build → explain the code → verify → review and a
 - [x] F6 — Comments: post (approved ideas only), edit/delete own (BR08), admin deletes any; archived ideas frozen (BR15). Fixed: login check marked as request-time work (io()) so pages prerender cleanly
 - [x] F7 — Search (case-insensitive, title + description, 300 ms debounce), category filter, recent/popular sort; all in the URL; pinned always first; approved only (BR04)
 - [x] F8 — Profile: edit name, username (unique), bio; picture upload checked by file contents (JPEG/PNG/WebP, 2 MB) to Vercel Blob in production, public/uploads in dev; public profile /u/[username] with approved ideas only, no email
+- [x] F9 — Offline banner; friendly error pages (error.tsx with Try again, global-error.tsx); every form keeps the typed text and shows a clear message when offline (votes roll back)

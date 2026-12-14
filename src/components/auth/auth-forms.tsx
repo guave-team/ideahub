@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { OFFLINE_MESSAGE } from "@/lib/network";
 
 /** Only allow redirects inside our own site (blocks "?next=https://evil.com"). */
 function safeNext(next: string | null): string {
@@ -38,6 +39,7 @@ export function SignUpForm() {
     const email = String(form.get("email")).trim();
     const password = String(form.get("password"));
 
+    if (!navigator.onLine) return setError(OFFLINE_MESSAGE);
     setPending(true);
     setError(null);
     const { error } = await authClient.signUp.email({
@@ -81,6 +83,7 @@ export function LogInForm() {
     const login = String(form.get("login")).trim();
     const password = String(form.get("password"));
 
+    if (!navigator.onLine) return setError(OFFLINE_MESSAGE);
     setPending(true);
     setError(null);
     // One field for both: an "@" means it's an email, otherwise a username.

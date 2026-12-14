@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CATEGORY_LABELS } from "@/lib/categories";
+import { OFFLINE_MESSAGE, formValues, withOfflineGuard } from "@/lib/network";
 import { CATEGORIES, DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX, TITLE_MIN } from "@/lib/validation/idea";
 import type { IdeaFormState } from "@/app/ideas/actions";
 
@@ -20,7 +21,13 @@ type Props = {
 };
 
 export function IdeaForm({ action, initial, submitLabel }: Props) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(
+    withOfflineGuard(action, (formData) => ({
+      error: OFFLINE_MESSAGE,
+      values: formValues(formData, ["title", "description", "category"] as const),
+    })),
+    null,
+  );
   const values = state?.values ?? initial ?? { title: "", description: "", category: "" };
   const errors = state?.fieldErrors ?? {};
 

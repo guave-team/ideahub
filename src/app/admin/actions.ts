@@ -8,7 +8,7 @@ import { ADMIN_MOVES, type AdminMove } from "@/server/ideas/rules";
 import { IdeaError } from "@/server/ideas/service";
 import { requireAdmin } from "@/server/session";
 
-export type AdminActionState = { ok?: string; error?: string; reasonError?: string } | null;
+export type AdminActionState = { ok?: string; error?: string; reasonError?: string; reason?: string } | null;
 
 const DONE: Record<AdminMove, string> = {
   approve: "Approved: the idea is now in the public feed.",
@@ -34,8 +34,10 @@ export async function adminAction(_prev: AdminActionState, formData: FormData): 
 
   try {
     if (move === "reject") {
-      const reason = rejectionSchema.safeParse({ reason: formData.get("reason") ?? "" });
-      if (!reason.success) return { reasonError: z.flattenError(reason.error).fieldErrors.reason?.[0] };
+      const typed = String(formData.get("reason") ?? "");
+      const reason = rejectionSchema.safeParse({ reason: typed });
+      // Send the text back too, so the admin doesn't have to type it again.
+      if (!reason.success) return { reasonError: z.flattenError(reason.error).fieldErrors.reason?.[0], reason: typed };
       await rejectIdea(ideaId, reason.data.reason);
     } else {
       await applyAdminMove(ideaId, move);

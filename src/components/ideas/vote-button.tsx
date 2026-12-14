@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { plural } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { voteAction } from "@/app/ideas/[id]/vote-actions";
+import { OFFLINE_MESSAGE, isNetworkError } from "@/lib/network";
 
 type Props = { ideaId: number; count: number; voted: boolean; loggedIn: boolean };
 
@@ -31,8 +32,13 @@ export function VoteButton({ ideaId, count, voted, loggedIn }: Props) {
     setError(null);
     startTransition(async () => {
       setOptimistic({ voted: next, count: optimistic.count + (next ? 1 : -1) });
-      const result = await voteAction(ideaId, next);
-      if (!result.ok) setError(result.error);
+      try {
+        const result = await voteAction(ideaId, next);
+        if (!result.ok) setError(result.error); // the button goes back by itself
+      } catch (error) {
+        if (!isNetworkError(error)) throw error;
+        setError(OFFLINE_MESSAGE);
+      }
     });
   }
 

@@ -7,12 +7,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BIO_MAX } from "@/lib/validation/profile";
+import { OFFLINE_MESSAGE, formValues, isNetworkError, withOfflineGuard } from "@/lib/network";
 import { removeAvatarAction, updateProfileAction, uploadAvatarAction, type AvatarState } from "@/app/profile/actions";
 
 type Profile = { fullName: string; username: string; bio: string | null; avatarUrl: string | null };
 
 export function ProfileForm({ profile }: { profile: Profile }) {
-  const [state, formAction, pending] = useActionState(updateProfileAction, null);
+  const [state, formAction, pending] = useActionState(
+    withOfflineGuard(updateProfileAction, (formData) => ({
+      error: OFFLINE_MESSAGE,
+      values: formValues(formData, ["fullName", "username", "bio"] as const),
+    })),
+    null,
+  );
   const values = state?.values ?? { fullName: profile.fullName, username: profile.username, bio: profile.bio ?? "" };
   const errors = state?.fieldErrors ?? {};
 
@@ -38,8 +45,15 @@ export function ProfileForm({ profile }: { profile: Profile }) {
 }
 
 export function AvatarForm({ profile }: { profile: Profile }) {
-  const [state, formAction, pending] = useActionState(uploadAvatarAction, null);
-  const [removeState, removeAction, removing] = useActionState(async (): Promise<AvatarState> => removeAvatarAction(), null);
+  const [state, formAction, pending] = useActionState(withOfflineGuard(uploadAvatarAction, () => ({ error: OFFLINE_MESSAGE })), null);
+  const [removeState, removeAction, removing] = useActionState(async (): Promise<AvatarState> => {
+    try {
+      return await removeAvatarAction();
+    } catch (error) {
+      if (isNetworkError(error)) return { error: OFFLINE_MESSAGE };
+      throw error;
+    }
+  }, null);
   const message = state ?? removeState;
 
   return (

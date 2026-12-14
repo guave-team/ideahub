@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/format";
 import { COMMENT_MAX } from "@/lib/validation/comment";
+import { OFFLINE_MESSAGE, isNetworkError } from "@/lib/network";
 import { addCommentAction, deleteCommentAction, editCommentAction } from "@/app/ideas/[id]/comment-actions";
 
 export type DiscussionComment = {
@@ -46,8 +47,13 @@ function CommentItem({ comment, viewer }: { comment: DiscussionComment; viewer: 
     const question = isAuthor ? "Delete your comment?" : `Delete @${comment.user.username}'s comment as admin?`;
     if (!window.confirm(question)) return;
     startDelete(async () => {
-      const result = await deleteCommentAction(comment.id);
-      if (result?.error) setDeleteError(result.error);
+      try {
+        const result = await deleteCommentAction(comment.id);
+        if (result?.error) setDeleteError(result.error);
+      } catch (error) {
+        if (!isNetworkError(error)) throw error;
+        setDeleteError(OFFLINE_MESSAGE);
+      }
     });
   }
 
@@ -109,9 +115,14 @@ export function CommentForm({
   onCancel?: () => void;
 }) {
   const [state, formAction, pending] = useActionState(async (prev: Awaited<ReturnType<FormAction>>, formData: FormData) => {
-    const result = await action(prev, formData);
-    if (result?.ok) onDone?.();
-    return result;
+    try {
+      const result = await action(prev, formData);
+      if (result?.ok) onDone?.();
+      return result;
+    } catch (error) {
+      if (!isNetworkError(error)) throw error;
+      return { error: OFFLINE_MESSAGE, content: String(formData.get("content") ?? "") };
+    }
   }, null);
 
   // After success the form starts empty again (new key); after an error it keeps the text.
