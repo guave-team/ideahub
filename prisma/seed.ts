@@ -6,6 +6,7 @@
 
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { hashPassword } from "better-auth/crypto";
 import { PrismaClient } from "../src/generated/prisma/client";
 
 if (process.env.NODE_ENV === "production") {
@@ -16,25 +17,29 @@ const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
-// Real password hashing arrives with accounts (feature F2). Until then, this
-// value can never match any password, so nobody can log in as these users.
-const NO_PASSWORD_YET = "!seed-user-no-login";
+// Every example user gets this password, for local testing only.
+const DEV_PASSWORD = "password123";
 
 async function main() {
   // Empty all tables and restart the IDs at 1, so the IDs match the PDF.
   await db.$executeRawUnsafe(
-    'TRUNCATE TABLE "comments", "votes", "ideas", "users" RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE "comments", "votes", "ideas", "sessions", "accounts", "verifications", "users" RESTART IDENTITY CASCADE',
   );
 
-  const admin = await db.user.create({
-    data: { username: "admin", email: "admin@cscc.club", passwordHash: NO_PASSWORD_YET, fullName: "Club Admin", role: "ADMIN" },
-  });
-  const ahmed = await db.user.create({
-    data: { username: "ahmed", email: "ahmed@cscc.club", passwordHash: NO_PASSWORD_YET, fullName: "Ahmed" },
-  });
-  const sara = await db.user.create({
-    data: { username: "sara", email: "sara@cscc.club", passwordHash: NO_PASSWORD_YET, fullName: "Sara" },
-  });
+  // Same hashing as real sign-ups (Better Auth's scrypt), stored in "accounts".
+  const passwordHash = await hashPassword(DEV_PASSWORD);
+  const createUser = async (username: string, fullName: string, role: "ADMIN" | "MEMBER" = "MEMBER") => {
+    const user = await db.user.create({ data: { username, email: `${username}@cscc.club`, fullName, role } });
+    // Better Auth finds the password row by accountId = the user's id (as text).
+    await db.account.create({
+      data: { userId: user.id, providerId: "credential", accountId: String(user.id), password: passwordHash },
+    });
+    return user;
+  };
+
+  const admin = await createUser("admin", "Club Admin", "ADMIN");
+  const ahmed = await createUser("ahmed", "Ahmed");
+  const sara = await createUser("sara", "Sara");
 
   const hackathon = await db.idea.create({
     data: {
@@ -77,6 +82,7 @@ async function main() {
   await db.comment.create({ data: { userId: ahmed.id, ideaId: hackathon.id, content: "Thank you!" } });
 
   console.log(`Seeded: 3 users (admin id ${admin.id}), 3 ideas, 2 votes, 2 comments.`);
+  console.log(`Log in as admin, ahmed or sara with the password "${DEV_PASSWORD}".`);
 }
 
 main()

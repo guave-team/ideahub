@@ -37,23 +37,87 @@ enum Category {
 
 // ---------- Tables ----------
 
+// Accounts are managed by Better Auth (feature F2). It reads and writes this
+// table, plus the sessions / accounts / verifications tables further down.
+// Difference from the PDF's diagram: the password hash lives in
+// accounts.password (Better Auth's design), not in users.password_hash.
 model User {
-  id           Int      @id @default(autoincrement())
-  username     String   @unique @db.VarChar(30) // BR01: unique
-  email        String   @unique // BR01: unique (always stored in lowercase)
-  passwordHash String   @map("password_hash") // never the real password
-  fullName     String?  @map("full_name") @db.VarChar(100)
-  bio          String?  @db.VarChar(500)
-  avatarUrl    String?  @map("avatar_url")
-  role         Role     @default(MEMBER)
-  createdAt    DateTime @default(now()) @map("created_at")
+  id            Int      @id @default(autoincrement())
+  username      String   @unique @db.VarChar(30) // BR01: unique (stored in lowercase)
+  email         String   @unique // BR01: unique (stored in lowercase)
+  emailVerified Boolean  @default(false) @map("email_verified")
+  fullName      String   @map("full_name") @db.VarChar(100) // Better Auth's "name"
+  bio           String?  @db.VarChar(500)
+  avatarUrl     String?  @map("avatar_url") // Better Auth's "image"
+  role          Role     @default(MEMBER) // BR02: sign-up can never choose this
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at")
 
   // One user → many ideas, votes and comments (1:N)
   ideas    Idea[]
   votes    Vote[]
   comments Comment[]
 
+  // Login data (Better Auth)
+  sessions Session[]
+  accounts Account[]
+
   @@map("users")
+}
+
+// ---------- Login tables (Better Auth) ----------
+
+// One row per logged-in browser. The browser keeps the token in a cookie.
+model Session {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+// How a user logs in. For us: providerId "credential" + a hashed password.
+// (Google login, if added later, would be another row here.)
+model Account {
+  id                    Int       @id @default(autoincrement())
+  userId                Int       @map("user_id")
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  password              String? // hashed with scrypt, never the real password
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+// Short-lived codes (e.g. for email verification). Unused for now.
+model Verification {
+  id         Int      @id @default(autoincrement())
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([identifier])
+  @@map("verifications")
 }
 
 model Idea {
