@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { FeedFilters } from "@/components/feed/feed-filters";
 import { IdeaCard } from "@/components/idea-card";
 import { buttonVariants } from "@/components/ui/button";
+import { CATEGORY_LABELS } from "@/lib/categories";
+import { feedHref, parseFeedParams, type FeedParams } from "@/lib/feed-params";
+import { plural } from "@/lib/format";
 import { getFeedPage } from "@/server/queries/ideas";
 
-// The public feed (F1). The title and intro are static, so Next.js prerenders
-// them; the list depends on ?page=… in the URL, so it streams in at request time.
+// The public feed (F1 + F7). The title is static, so Next.js prerenders it;
+// the filters and the list depend on the URL, so they stream in at request time.
 export default function HomePage(props: PageProps<"/">) {
   return (
     <div className="space-y-6">
@@ -23,59 +27,71 @@ export default function HomePage(props: PageProps<"/">) {
 }
 
 async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
-  const page = parsePage((await searchParams).page);
-  const { ideas, pageCount } = await getFeedPage(page);
-
-  if (ideas.length === 0) {
-    return (
-      <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
-        {page === 1 ? "No ideas have been published yet." : "This page is empty."}
-      </p>
-    );
-  }
+  const params = parseFeedParams(await searchParams);
+  const { ideas, total, pageCount } = await getFeedPage(params);
+  const filtered = params.q !== "" || params.category !== null;
 
   return (
     <>
-      <ul className="space-y-4">
-        {ideas.map((idea) => (
-          <li key={idea.id}>
-            <IdeaCard idea={idea} />
-          </li>
-        ))}
-      </ul>
+      <FeedFilters params={params} />
+
+      {filtered && (
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {plural(total, "idea")} found
+          {params.q && <> for “{params.q}”</>}
+          {params.category && <> in {CATEGORY_LABELS[params.category]}</>} ·{" "}
+          <Link href="/" className="text-primary hover:underline">Clear filters</Link>
+        </p>
+      )}
+
+      {ideas.length === 0 ? (
+        <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
+          {filtered
+            ? "No ideas match your search."
+            : params.page === 1
+              ? "No ideas have been published yet."
+              : "This page is empty."}
+        </p>
+      ) : (
+        <ul className="space-y-4">
+          {ideas.map((idea) => (
+            <li key={idea.id}>
+              <IdeaCard idea={idea} />
+            </li>
+          ))}
+        </ul>
+      )}
+
       {pageCount > 1 && (
         <nav aria-label="Pages" className="flex items-center justify-between">
-          <PageLink page={page - 1} disabled={page <= 1}>← Newer</PageLink>
+          <PageLink params={params} page={params.page - 1} disabled={params.page <= 1}>← Previous</PageLink>
           <span className="text-sm text-muted-foreground">
-            Page {page} of {pageCount}
+            Page {params.page} of {pageCount}
           </span>
-          <PageLink page={page + 1} disabled={page >= pageCount}>Older →</PageLink>
+          <PageLink params={params} page={params.page + 1} disabled={params.page >= pageCount}>Next →</PageLink>
         </nav>
       )}
     </>
   );
 }
 
-function PageLink({ page, disabled, children }: { page: number; disabled: boolean; children: React.ReactNode }) {
+function PageLink({ params, page, disabled, children }: { params: FeedParams; page: number; disabled: boolean; children: React.ReactNode }) {
   const className = buttonVariants({ variant: "outline" });
   if (disabled) {
     return <span className={`${className} pointer-events-none opacity-50`} aria-disabled>{children}</span>;
   }
-  return <Link href={page === 1 ? "/" : `/?page=${page}`} className={className}>{children}</Link>;
-}
-
-/** Turns "?page=abc" or "?page=-3" into a safe page number (1 or more). */
-function parsePage(value: string | string[] | undefined): number {
-  const page = Number(Array.isArray(value) ? value[0] : value);
-  return Number.isInteger(page) && page > 0 ? page : 1;
+  return <Link href={feedHref(params, { page })} className={className}>{children}</Link>;
 }
 
 function FeedSkeleton() {
   return (
-    <ul className="space-y-4" aria-busy="true" aria-label="Loading ideas">
-      {[1, 2, 3].map((n) => (
-        <li key={n} className="h-44 animate-pulse rounded-xl bg-muted" />
-      ))}
-    </ul>
+    <div className="space-y-4" aria-busy="true" aria-label="Loading ideas">
+      <div className="h-9 animate-pulse rounded-lg bg-muted" />
+      <ul className="space-y-4">
+        {[1, 2, 3].map((n) => (
+          <li key={n} className="h-44 animate-pulse rounded-xl bg-muted" />
+        ))}
+      </ul>
+    </div>
   );
 }

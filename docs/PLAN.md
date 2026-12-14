@@ -64,3 +64,4 @@ Each feature: explain → build → explain the code → verify → review and a
 - [x] F4 — Admin dashboard (/admin): status tabs with counts, approve, reject with required reason, pin/unpin (approved only), archive/restore; admin role checked on the server for every action (tested with a replayed request)
 - [x] F5 — Voting on the idea page: vote / remove vote with instant (optimistic) button, one vote per member (DB unique + skipDuplicates, tested with 5 simultaneous requests), approved ideas only (archived frozen)
 - [x] F6 — Comments: post (approved ideas only), edit/delete own (BR08), admin deletes any; archived ideas frozen (BR15). Fixed: login check marked as request-time work (io()) so pages prerender cleanly
+- [x] F7 — Search (case-insensitive, title + description, 300 ms debounce), category filter, recent/popular sort; all in the URL; pinned always first; approved only (BR04)

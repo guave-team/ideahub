@@ -43,7 +43,7 @@ test("member submits an idea → My Ideas shows it as pending (BR03)", async ({ 
   await expect(page.getByLabel("Title")).toHaveValue("Hi");
 
   await page.getByLabel("Title").fill("Cybersecurity CTF Night");
-  await page.getByLabel("Category").selectOption("EVENT");
+  await page.getByRole("combobox", { name: "Category" }).selectOption("EVENT");
   await page.getByLabel("Description").fill("An evening capture-the-flag competition for all levels, in teams of three.");
   await page.getByRole("button", { name: "Submit for review" }).click();
 

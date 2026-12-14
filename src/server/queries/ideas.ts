@@ -7,23 +7,42 @@
 // rejected or archived ones).
 
 import { cacheLife, cacheTag } from "next/cache";
+import type { Prisma } from "@/generated/prisma/client";
+import type { FeedParams } from "@/lib/feed-params";
 import { db } from "@/server/db";
 
 export const FEED_PAGE_SIZE = 20;
 
 const PREVIEW_LENGTH = 280;
 
-export async function getFeedPage(page: number) {
+export async function getFeedPage({ page, q, category, sort }: FeedParams) {
   "use cache";
   cacheLife("minutes");
   cacheTag("ideas");
+  // The arguments are part of the cache key: each search/filter/page is cached separately.
 
-  const where = { status: "APPROVED" } as const;
+  const where: Prisma.IdeaWhereInput = {
+    status: "APPROVED", // BR04: always, whatever the search says
+    ...(category && { category }),
+    // F7: case-insensitive text search in the title or the description (SQL: ILIKE).
+    ...(q && {
+      OR: [
+        { title: { contains: q, mode: "insensitive" } },
+        { description: { contains: q, mode: "insensitive" } },
+      ],
+    }),
+  };
+
   const [ideas, total] = await Promise.all([
     db.idea.findMany({
       where,
-      // BR11: pinned (featured) ideas first, then the newest.
-      orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }, { id: "desc" }],
+      // BR11: pinned (featured) ideas always first, then the chosen order.
+      orderBy: [
+        { isFeatured: "desc" },
+        ...(sort === "popular" ? [{ votes: { _count: "desc" as const } }] : []),
+        { publishedAt: "desc" },
+        { id: "desc" },
+      ],
       skip: (page - 1) * FEED_PAGE_SIZE,
       take: FEED_PAGE_SIZE,
       select: {
