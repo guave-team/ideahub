@@ -23,7 +23,13 @@ export async function UserNav() {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm font-medium text-foreground">@{session.user.username}</span>
+      <Link href="/my-ideas" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+        My ideas
+      </Link>
+      <Link href="/ideas/new" className={buttonVariants({ size: "sm" })}>
+        Propose
+      </Link>
+      <span className="hidden text-sm font-medium text-foreground sm:inline">@{session.user.username}</span>
       {session.user.role === "ADMIN" && <Badge variant="secondary">Admin</Badge>}
       <LogOutButton />
     </div>

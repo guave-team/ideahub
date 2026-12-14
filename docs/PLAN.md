@@ -60,3 +60,4 @@ Each feature: explain → build → explain the code → verify → review and a
 - [x] Phase 2 — Design system: shadcn/ui (Base UI), indigo theme, site header/footer
 - [x] F1 — Public feed (approved only, pinned first, 20 per page) and idea details page with discussion; cached with `use cache` + tag `ideas`
 - [x] F2 — Accounts with Better Auth: sign up (username, email, password), log in by email or username, log out; role locked to MEMBER on sign-up (BR02); seed users log in with "password123"
+- [x] F3 — Propose an idea (Zod validation, always PENDING), My Ideas (status, dates, counts, rejection reason), edit → back to review + unpinned, withdraw (pending/rejected deleted, approved archived). Browser tests: `npm run test:e2e` (Playwright + Edge)
