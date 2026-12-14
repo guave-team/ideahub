@@ -37,7 +37,7 @@ export function FeedFilters({ params }: { params: FeedParams }) {
             <Link key={s.value} href={feedHref(params, { sort: s.value })}
               aria-current={params.sort === s.value ? "true" : undefined}
               className={cn("rounded-md px-3 py-1",
-                params.sort === s.value ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+                params.sort === s.value ? "bg-background font-medium shadow-sm" : "text-neutral-600 hover:text-foreground")}>
               {s.label}
             </Link>
           ))}

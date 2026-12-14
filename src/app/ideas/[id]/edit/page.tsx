@@ -9,7 +9,7 @@ import { getMyIdea } from "@/server/ideas/service";
 import { requireUser } from "@/server/session";
 import { updateIdeaAction } from "@/app/ideas/actions";
 
-export const metadata: Metadata = { title: "Edit idea" };
+export const metadata: Metadata = { title: "Edit idea", robots: { index: false } };
 
 export default function EditIdeaPage(props: PageProps<"/ideas/[id]/edit">) {
   return (

@@ -40,7 +40,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           {plural(total, "idea")} found
           {params.q && <> for “{params.q}”</>}
           {params.category && <> in {CATEGORY_LABELS[params.category]}</>} ·{" "}
-          <Link href="/" className="text-primary hover:underline">Clear filters</Link>
+          <Link href="/" className="text-primary underline underline-offset-2 hover:no-underline">Clear filters</Link>
         </p>
       )}
 

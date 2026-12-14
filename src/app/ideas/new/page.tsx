@@ -4,7 +4,7 @@ import { IdeaForm } from "@/components/ideas/idea-form";
 import { requireUser } from "@/server/session";
 import { createIdeaAction } from "@/app/ideas/actions";
 
-export const metadata: Metadata = { title: "Propose an idea" };
+export const metadata: Metadata = { title: "Propose an idea", robots: { index: false } };
 
 export default function NewIdeaPage() {
   return (

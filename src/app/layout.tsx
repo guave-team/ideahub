@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { OfflineBanner } from "@/components/offline-banner";
 import { SiteHeader } from "@/components/site-header";
+import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,11 +16,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl, // turns relative links (images, canonical) into full addresses
   title: {
-    default: "IdeaHub",
-    template: "%s · IdeaHub", // a page titled "Linux Workshop" becomes "Linux Workshop · IdeaHub"
+    default: SITE_NAME,
+    template: `%s · ${SITE_NAME}`, // a page titled "Linux Workshop" becomes "Linux Workshop · IdeaHub"
   },
-  description: "Propose, vote and discuss ideas with the CSCC community.",
+  description: SITE_DESCRIPTION,
+  // Link previews (Open Graph is the standard used by WhatsApp, Facebook, LinkedIn, Discord…)
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

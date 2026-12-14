@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -27,9 +28,21 @@ export async function generateMetadata(props: PageProps<"/ideas/[id]">): Promise
   const id = parseId((await props.params).id);
   const idea = id === null ? null : await getPublicIdea(id);
   if (!idea) return { title: "Idea not found" };
+  const description = idea.description.replace(/\s+/g, " ").slice(0, 160);
   return {
     title: idea.title,
-    description: idea.description.slice(0, 160),
+    description,
+    alternates: { canonical: `/ideas/${idea.id}` }, // the one official address of this page
+    openGraph: {
+      type: "article",
+      siteName: "IdeaHub",
+      images: [OG_IMAGE], // a page's own openGraph replaces the site-wide one, so repeat the image
+      title: idea.title,
+      description,
+      url: `/ideas/${idea.id}`,
+      publishedTime: idea.publishedAt?.toISOString(),
+      authors: [`@${idea.author.username}`],
+    },
   };
 }
 
@@ -62,7 +75,7 @@ async function Discussion({ ideaId, comments }: { ideaId: number; comments: Disc
         <NewCommentForm ideaId={ideaId} />
       ) : (
         <p className="text-sm text-muted-foreground">
-          <Link href={`/login?next=/ideas/${ideaId}`} className="text-primary hover:underline">Log in</Link> to join
+          <Link href={`/login?next=/ideas/${ideaId}`} className="text-primary underline underline-offset-2 hover:no-underline">Log in</Link> to join
           the discussion.
         </p>
       )}

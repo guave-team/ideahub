@@ -66,7 +66,7 @@ export function SignUpForm() {
         {pending ? "Creating your account…" : "Create account"}
       </Button>
       <p className="text-center text-sm text-muted-foreground">
-        Already a member? <Link href="/login" className="text-primary hover:underline">Log in</Link>
+        Already a member? <Link href="/login" className="text-primary underline underline-offset-2 hover:no-underline">Log in</Link>
       </p>
     </form>
   );
@@ -107,7 +107,7 @@ export function LogInForm() {
         {pending ? "Logging in…" : "Log in"}
       </Button>
       <p className="text-center text-sm text-muted-foreground">
-        New here? <Link href="/signup" className="text-primary hover:underline">Create an account</Link>
+        New here? <Link href="/signup" className="text-primary underline underline-offset-2 hover:no-underline">Create an account</Link>
       </p>
     </form>
   );

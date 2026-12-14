@@ -28,7 +28,7 @@ async function ProfileEditor() {
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
         Others see your public profile at{" "}
-        <Link href={`/u/${profile.username}`} className="text-primary hover:underline">/u/{profile.username}</Link>.
+        <Link href={`/u/${profile.username}`} className="text-primary underline underline-offset-2 hover:no-underline">/u/{profile.username}</Link>.
         Your email ({profile.email}) is never shown.
       </p>
       <Card>

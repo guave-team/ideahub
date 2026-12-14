@@ -137,4 +137,20 @@ export async function getPublicProfile(username: string) {
   });
 }
 
-export type FeedIdea =Awaited<ReturnType<typeof getFeedPage>>["ideas"][number];
+/** For the sitemap: approved ideas and the members who wrote them. */
+export async function getSitemapData() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("ideas");
+
+  const ideas = await db.idea.findMany({
+    where: { status: "APPROVED" },
+    orderBy: { publishedAt: "desc" },
+    take: 5000,
+    select: { id: true, updatedAt: true, isFeatured: true, author: { select: { username: true } } },
+  });
+  const authors = [...new Set(ideas.map((idea) => idea.author.username))];
+  return { ideas, authors };
+}
+
+export type FeedIdea = Awaited<ReturnType<typeof getFeedPage>>["ideas"][number];

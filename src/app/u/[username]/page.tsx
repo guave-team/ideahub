@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Avatar } from "@/components/avatar";
@@ -18,7 +19,14 @@ async function loadProfile(params: PageProps<"/u/[username]">["params"]) {
 export async function generateMetadata(props: PageProps<"/u/[username]">): Promise<Metadata> {
   const profile = await loadProfile(props.params);
   if (!profile) return { title: "Member not found" };
-  return { title: `${profile.fullName} (@${profile.username})`, description: profile.bio?.slice(0, 160) };
+  const title = `${profile.fullName} (@${profile.username})`;
+  const description = profile.bio?.slice(0, 160) ?? `${profile.fullName}'s ideas on IdeaHub.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/u/${profile.username}` },
+    openGraph: { siteName: "IdeaHub", images: [OG_IMAGE], type: "profile", title, description, url: `/u/${profile.username}` },
+  };
 }
 
 export default function PublicProfilePage(props: PageProps<"/u/[username]">) {

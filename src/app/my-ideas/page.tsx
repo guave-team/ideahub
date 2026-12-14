@@ -13,7 +13,7 @@ import { canEdit, withdrawEffect } from "@/server/ideas/rules";
 import { getMyIdeas, type MyIdea } from "@/server/ideas/service";
 import { requireUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "My ideas" };
+export const metadata: Metadata = { title: "My ideas", robots: { index: false } };
 
 const MESSAGES: Record<string, string> = {
   submitted: "Your idea was submitted. It will appear in the feed once the admin approves it.",
