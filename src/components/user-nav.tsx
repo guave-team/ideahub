@@ -2,6 +2,7 @@
 import { LogOutButton } from "@/components/auth/log-out-button";
 import { Avatar } from "@/components/avatar";
 import { buttonVariants } from "@/components/ui/button";
+import { countPending } from "@/server/ideas/admin-service";
 import { getSession } from "@/server/session";
 
 /** Right side of the header: "Log in / Sign up" for visitors, the username for members. */
@@ -34,12 +35,24 @@ export async function UserNav() {
         <Avatar url={session.user.image ?? null} name={session.user.name} />
         <span className="hidden sm:inline">@{session.user.username}</span>
       </Link>
-      {session.user.role === "ADMIN" && (
-        <Link href="/admin" className={buttonVariants({ variant: "secondary", size: "sm" })}>
-          Admin
-        </Link>
-      )}
+      {session.user.role === "ADMIN" && <AdminLink />}
       <LogOutButton />
     </div>
+  );
+}
+
+/** Admin button with the number of ideas waiting for review, so it is hard to miss. */
+async function AdminLink() {
+  const pending = await countPending();
+  return (
+    <Link href="/admin" className={buttonVariants({ variant: "outline", size: "sm", className: "border-primary/40 text-primary" })}>
+      Admin
+      {pending > 0 && (
+        <span className="rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
+          {pending}
+          <span className="sr-only"> waiting for review</span>
+        </span>
+      )}
+    </Link>
   );
 }

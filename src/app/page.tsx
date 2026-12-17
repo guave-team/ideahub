@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, Lightbulb, MessagesSquare, ShieldCheck } from "lucide-react";
 import { Suspense } from "react";
+import { ReviewNotice } from "@/components/admin/review-notice";
 import { FeedFilters } from "@/components/feed/feed-filters";
 import { IdeaCard } from "@/components/idea-card";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,6 +16,10 @@ import { getFeedPage } from "@/server/queries/ideas";
 export default function HomePage(props: PageProps<"/">) {
   return (
     <div className="space-y-10">
+      {/* Admins only: depends on the login cookie, so it streams in */}
+      <Suspense fallback={null}>
+        <ReviewNotice />
+      </Suspense>
       <Hero />
       <HowItWorks />
       <section aria-labelledby="ideas" className="scroll-mt-24 space-y-6">

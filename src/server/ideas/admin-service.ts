@@ -1,6 +1,7 @@
 // Admin-only business logic (F4). The actions check the admin role before
 // calling these functions; the database checks the rules (CHECK constraints).
 
+import { cache } from "react";
 import type { IdeaStatus } from "@/generated/prisma/enums";
 import { db } from "@/server/db";
 import { ADMIN_MOVES, type AdminMove } from "@/server/ideas/rules";
@@ -40,6 +41,12 @@ export async function rejectIdea(ideaId: number, reason: string) {
   });
   if (count === 0) throw new IdeaError("This idea changed in the meantime. Please reload the page.");
 }
+
+/**
+ * How many ideas wait for review. Only call it after checking the user is an admin.
+ * cache(): the header and the home notice both ask, but the database is queried once per request.
+ */
+export const countPending = cache(() => db.idea.count({ where: { status: "PENDING" } }));
 
 export const ADMIN_PAGE_SIZE = 20;
 

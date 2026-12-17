@@ -8,7 +8,8 @@ test.beforeEach(resetData);
 
 test("member tries the admin page → access denied (BR09)", async ({ page }) => {
   await logIn(page, "sara");
-  await expect(page.getByRole("link", { name: "Admin", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /^Admin/ })).toHaveCount(0);
+  await expect(page.getByText("waiting for your review")).toHaveCount(0);
   await page.goto("/admin");
   await expect(page.getByText("Access denied")).toBeVisible();
   await expect(page.getByRole("button", { name: "Approve" })).toHaveCount(0);
@@ -16,13 +17,18 @@ test("member tries the admin page → access denied (BR09)", async ({ page }) =>
 
 test("admin approves a pending idea → it appears in the feed", async ({ page }) => {
   await logIn(page, "admin");
-  await page.getByRole("link", { name: "Admin", exact: true }).click();
+  // The admin is told that ideas wait for review: in the header and on the home page
+  await expect(page.getByRole("link", { name: "Admin 1 waiting for review" })).toBeVisible();
+  await expect(page.getByText("1 idea waiting for your review")).toBeVisible();
+  await page.getByRole("link", { name: /^Admin/ }).click();
   const card = page.getByRole("listitem").filter({ hasText: "Linux Workshop" });
   await card.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("Nothing to review.")).toBeVisible();
 
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Linux Workshop" })).toBeVisible();
+  await expect(page.getByText("waiting for your review")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Admin", exact: true })).toBeVisible();
 });
 
 test("admin must give a reason to reject (BR12); the author sees it", async ({ page, browser }) => {
