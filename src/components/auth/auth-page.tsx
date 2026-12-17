@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +9,8 @@ export function AuthPage({ title, description, children }: { title: string; desc
   return (
     <Card className="mx-auto max-w-sm">
       <CardHeader>
-        <CardTitle className="text-xl">
+        <Image src="/brand/cscc-logo.png" alt="CSCC club logo" width={64} height={67} className="mb-2" />
+        <CardTitle className="text-2xl font-extrabold tracking-tight">
           <h1>{title}</h1>
         </CardTitle>
         <CardDescription>{description}</CardDescription>

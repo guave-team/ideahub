@@ -33,7 +33,7 @@ test("visitor signs up and is logged in", async ({ page }) => {
 
 test("member submits an idea → My Ideas shows it as pending (BR03)", async ({ page }) => {
   await logIn(page, "sara");
-  await page.getByRole("link", { name: "Propose" }).click();
+  await page.getByRole("link", { name: "Propose", exact: true }).click();
 
   // Invalid form: errors shown, typed text kept
   await page.getByLabel("Title").fill("Hi");

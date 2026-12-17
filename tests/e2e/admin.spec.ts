@@ -51,7 +51,7 @@ test("admin pins an approved idea, then archives and restores it (BR10, BR11, BR
   await card.getByRole("button", { name: "Pin" }).click();
   await expect(card.getByText("Pinned", { exact: true })).toBeVisible();
   await page.goto("/");
-  await expect(page.getByRole("listitem").first().getByText("Pinned", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Ideas from the CSCC community" }).getByRole("listitem").first().getByText("Pinned", { exact: true })).toBeVisible();
 
   await page.goto("/admin?status=APPROVED");
   await card.getByRole("button", { name: "Archive" }).click();
