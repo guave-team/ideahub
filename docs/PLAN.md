@@ -24,7 +24,7 @@ and the community votes and comments on approved ideas. The admin can pin or arc
 | Login and roles | Better Auth |
 | Data validation | Zod |
 | Profile pictures | Vercel Blob |
-| Tests | Vitest + Playwright |
+| Tests | Playwright |
 | Hosting | Vercel + GitHub |
 
 ## Meeting concepts
@@ -57,7 +57,7 @@ Each feature: explain → build → explain the code → verify → review and a
 ## Progress
 - [x] Task 1.1 — Next.js project created and running locally
 - [x] Task 1.2 — Database: Prisma schema (PDF ERD), migrations with rule checks (BR06/BR10/BR12), seed data (PDF p.5). Local DB via `npm run db:start`; Neon at deployment
-- [x] Phase 2 — Design system: shadcn/ui (Base UI), indigo theme, site header/footer
+- [x] Phase 2 — Design system: shadcn/ui (Base UI), site header/footer
 - [x] F1 — Public feed (approved only, pinned first, 20 per page) and idea details page with discussion; cached with `use cache` + tag `ideas`
 - [x] F2 — Accounts with Better Auth: sign up (username, email, password), log in by email or username, log out; role locked to MEMBER on sign-up (BR02); seed users log in with "password123"
 - [x] F3 — Propose an idea (Zod validation, always PENDING), My Ideas (status, dates, counts, rejection reason), edit → back to review + unpinned, withdraw (pending/rejected deleted, approved archived). Browser tests: `npm run test:e2e` (Playwright + Edge)
@@ -68,3 +68,8 @@ Each feature: explain → build → explain the code → verify → review and a
 - [x] F8 — Profile: edit name, username (unique), bio; picture upload checked by file contents (JPEG/PNG/WebP, 2 MB) to Vercel Blob in production, public/uploads in dev; public profile /u/[username] with approved ideas only, no email
 - [x] F9 — Offline banner; friendly error pages (error.tsx with Try again, global-error.tsx); every form keeps the typed text and shows a clear message when offline (votes roll back)
 - [x] F10 — SEO and performance: link previews (Open Graph + generated image), canonical URLs, sitemap.xml (approved ideas only), robots.txt, noindex on private pages, security headers. Lighthouse (production build): performance 93–99, accessibility 100, best practices 100
+- [x] Redesign — CSCC logo and colours (blue, ink black, yellow marker), bold display font, home hero + "How it works", click-spark effect
+- [x] Admin visibility — pending count on the Admin button + home notice for admins
+- [x] make-admin command — `npm run make-admin -- <username> [--remove]`, refuses removing the last admin
+- [x] README — setup, test accounts, features and rules, tech choices
+- [ ] Deployment — GitHub + Vercel + Neon
